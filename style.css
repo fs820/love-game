@@ -1,0 +1,310 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  height: 100vh;
+  font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  background: radial-gradient(circle at center, #ffeef2 0%, #ffc2d1 55%, #ff8fa3 100%);
+  touch-action: manipulation;
+}
+
+/* 背景のハート */
+#bg-hearts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-heart {
+  position: absolute;
+  bottom: -50px;
+  color: rgba(255, 255, 255, 0.55);
+  animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-110vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* オーバーレイ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 182, 193, 0.45);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 2.2rem 2.5rem;
+  border-radius: 24px;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(255, 77, 109, 0.25);
+  border: 3px solid #ffccd5;
+  max-width: 90%;
+  width: 420px;
+}
+
+h1, h2 {
+  color: #ff4d6d;
+  margin-top: 0;
+}
+
+p {
+  color: #66444c;
+  line-height: 1.6;
+}
+
+.file-btn {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 14px 28px;
+  background: linear-gradient(45deg, #ff4d6d, #ff758f);
+  color: white;
+  font-weight: bold;
+  font-size: 1.1rem;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+  transition: transform 0.15s;
+}
+
+.file-btn:hover {
+  transform: scale(1.05);
+}
+
+.sub-action {
+  margin-top: 14px;
+}
+
+.secondary-btn {
+  background: transparent;
+  border: 2px solid #ff8fa3;
+  color: #ff4d6d;
+  padding: 8px 18px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.secondary-btn:hover {
+  background: #fff0f3;
+}
+
+/* ゲームエリアとゲージ */
+#game-area {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10;
+  cursor: crosshair;
+}
+
+.hud {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 88vw);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 10px 18px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(255, 77, 109, 0.2);
+  z-index: 30;
+}
+
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.gauge-label {
+  font-weight: bold;
+  color: #ff4d6d;
+}
+
+.mute-btn {
+  background: #fff0f3;
+  border: 1px solid #ffb3c1;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gauge-bar-bg {
+  width: 100%;
+  height: 18px;
+  background: #ffe5ec;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid #ffb3c1;
+}
+
+#gauge-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff758f, #ff0a54);
+  transition: width 0.2s ease-out;
+}
+
+/* 奥の空間を動くターゲット画像 */
+#target {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid white;
+  box-shadow: 0 12px 24px rgba(255, 77, 109, 0.3);
+  pointer-events: none;
+  display: none;
+  z-index: 15;
+}
+
+#target.hit {
+  animation: pulseHit 0.28s ease;
+}
+
+@keyframes pulseHit {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.25); border-color: #ff0a54; }
+  100% { transform: scale(1); }
+}
+
+/* 手前から奥へ飛ぶハート */
+.projectile-heart {
+  position: absolute;
+  font-size: 40px;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 25;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 8px 10px rgba(255, 10, 84, 0.35));
+}
+
+/* 着弾時の波紋リング（ヒット・ミス両方で奥行きを演出） */
+.impact-ring {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  z-index: 20;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: ringExpand 0.35s ease-out forwards;
+}
+
+.impact-ring.hit {
+  border-color: #ff0a54;
+  border-width: 4px;
+}
+
+@keyframes ringExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* ヒット時の文字エフェクト */
+.pop-text {
+  position: absolute;
+  color: #ff0a54;
+  font-weight: bold;
+  font-size: 1.3rem;
+  pointer-events: none;
+  z-index: 28;
+  animation: popFade 0.75s ease-out forwards;
+  text-shadow: 0 0 6px white;
+}
+
+@keyframes popFade {
+  0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+  100% { transform: translate(-50%, -50px) scale(1.25); opacity: 0; }
+}
+
+/* クリア画面 */
+.clear-card {
+  animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.clear-badge {
+  display: inline-block;
+  background: #ff0a54;
+  color: white;
+  font-weight: bold;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
+.final-photo-wrap {
+  position: relative;
+  display: inline-block;
+  margin: 12px 0;
+}
+
+#final-image {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 5px solid #ff4d6d;
+  box-shadow: 0 0 25px rgba(255, 10, 84, 0.5);
+}
+
+.deco-heart {
+  position: absolute;
+  font-size: 2rem;
+  animation: beat 0.8s infinite alternate;
+}
+.deco-heart.h1 { top: -10px; right: -10px; }
+.deco-heart.h2 { bottom: -5px; left: -10px; animation-delay: 0.3s; }
+
+@keyframes beat {
+  to { transform: scale(1.25); }
+}

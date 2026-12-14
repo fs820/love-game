@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>恋に堕とそう</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="bg-hearts"></div>
+
+  <!-- スタート画面 -->
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <h1>💘 恋のハート投げ 💘</h1>
+      <p>恋人の画像を選んでスタート！<br>動きを先読みしてクリックすると、手前から奥へ💖が飛んでいくよ。</p>
+
+      <label class="file-btn">
+        📷 恋人を選択する
+        <input type="file" id="image-input" accept="image/*" hidden>
+      </label>
+
+      <div class="sub-action">
+        <button id="demo-btn" class="secondary-btn">お試し画像で遊ぶ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ゲーム画面 -->
+  <div id="game-area">
+    <div class="hud">
+      <div class="hud-top">
+        <div class="gauge-label">ときめき度: <span id="score-text">0</span>%</div>
+        <button id="mute-btn" class="mute-btn" title="音のON/OFF">🔊</button>
+      </div>
+      <div class="gauge-bar-bg">
+        <div id="gauge-fill"></div>
+      </div>
+    </div>
+
+    <!-- 奥の空間を動き回るターゲット画像 -->
+    <img id="target" src="" alt="ターゲット">
+  </div>
+
+  <!-- 100%達成（恋に落ちた）画面 -->
+  <div id="clear-screen" class="overlay hidden">
+    <div class="card clear-card">
+      <div class="clear-badge">LOVE 100%</div>
+      <h2>💞 恋に墜ちました！ 💞</h2>
+      <div class="final-photo-wrap">
+        <img id="final-image" src="" alt="恋に落ちた相手">
+        <span class="deco-heart h1">💖</span>
+        <span class="deco-heart h2">💕</span>
+      </div>
+      <p>愛してる💖</p>
+      <button id="retry-btn" class="file-btn">さらに堕とす
+      </button>
+    </div>
+  </div>
+</body>
+</html>
